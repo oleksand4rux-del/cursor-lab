@@ -34,7 +34,7 @@ export function CursorDial({ entry, params, p, onValues }: Props) {
         const dial = dialRef.current
         if (!dial) return
         if (path === RESET) dial.resetValues()
-        else if (path === `${COLOURS}.${SHUFFLE}`) dial.setValues(shuffleUpdate(params) as never)
+        else if (path === `${COLOURS}.${SHUFFLE}`) dial.setValues(shuffleUpdate(params, pRef.current) as never)
         else if (path === `${COLOURS}.${RANDOMIZE}`) {
           const { now, later } = randomizeUpdate(params)
           pendingEnds.current = later

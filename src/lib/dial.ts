@@ -133,8 +133,11 @@ export function readValues(params: Param[], values: Tree, prev: Values): Values 
 const PALETTE = ['#ffffff', '#5b9bf6', '#a78bfa', '#ff6fae', '#ffb547', '#4cc38a', '#ff6b5b', '#7dd3fc']
 const DARK = '#141415'
 
-function draw(n: number, withDark: boolean) {
-  const pool = withDark ? [...PALETTE, DARK] : [...PALETTE]
+function draw(n: number, withDark: boolean, avoid: Set<string> = new Set()) {
+  const all = withDark ? [...PALETTE, DARK] : [...PALETTE]
+  /* prefer colours not already on the cursor, so a press always shows a change */
+  const fresh = all.filter((c) => !avoid.has(c))
+  const pool = fresh.length >= n ? fresh : all
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
@@ -149,9 +152,10 @@ function setIn(tree: Tree, path: string[], leaf: Tree) {
 }
 
 /* new solid colours, every gradient off */
-export function shuffleUpdate(params: Param[]): Tree {
+export function shuffleUpdate(params: Param[], p: Values): Tree {
   const paints = paintsOf(params)
-  const picks = draw(paints.length, paints.length > 1)
+  const current = new Set(paints.map((d) => toHex(String((p[d.key] as Paint | undefined)?.a ?? d.value.a))))
+  const picks = draw(paints.length, paints.length > 1, current)
   const tree: Tree = {}
   paints.forEach((d, i) => setIn(tree, paintPath(params, d), { Fill: picks[i], Gradient: false }))
   return tree

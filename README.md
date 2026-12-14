@@ -1,6 +1,6 @@
 # Cursor Lab
 
-A workbench for custom web cursors. **29 cursors**, 11 drawn and 18 animated, each one
+A workbench for custom web cursors. **33 cursors**, 15 drawn and 18 animated, each one
 live on the stage, each parameter tunable, and the JS, React or CSS snippet is generated
 from the values you actually tuned.
 
@@ -39,6 +39,7 @@ copy code that already carries your values.
 | Y2K | Candy Arrow · Bunny · Sparkle · Cherry · Love Arrow |
 | 8-bit | Pixel Arrow · Pixel Heart · Pixel Pencil |
 | Kawaii | Kitty · Peepers |
+| Sticker | Sticker Arrow · Sticker Hand · Sticker Text · Sticker Grab |
 
 **Animated**: grouped by what they actually do.
 
@@ -125,7 +126,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full walkthrough.
 
 ```
 src/cursors/engine.js      tiny runtime: FX.mount / layer / canvas / paint helpers
-src/cursors/db-design.js   11 drawn cursors
+src/cursors/db-design.js   15 drawn cursors
 src/cursors/db-pointer.js  9 pointer effects
 src/cursors/db-trail.js    6 trail effects
 src/cursors/db-field.js    3 field effects
@@ -157,7 +158,7 @@ Type is [Geist](https://vercel.com/font) alone; monospace appears only inside co
 
 Researched from [Awwwards](https://www.awwwards.com/awwwards/collections/hovers-cursors-and-cute-interactions/),
 [Codrops](https://tympanus.net/codrops/tag/cursor/), [React Bits](https://reactbits.dev/),
-[Motion](https://motion.dev/docs/cursor) and the Framer Marketplace. Every effect here is
+[Motion](https://motion.dev/docs/cursor), [Superr](https://www.superr.ai) and the Framer Marketplace. Every effect here is
 an original implementation.
 
 Parameters by [DialKit](https://www.dialkit.dev) from Josh Puckett, MIT. Components from

@@ -17,7 +17,7 @@ export function ChangelogSheet({ open, onOpenChange }: Props) {
     >
       <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border px-6">
         {CHANGELOG.map((r, i) => (
-          <li key={r.date} className="grid gap-x-6 gap-y-2 border-b border-border py-5 last:border-b-0 sm:grid-cols-[112px_1fr]">
+          <li key={r.date + r.title} className="grid gap-x-6 gap-y-2 border-b border-border py-5 last:border-b-0 sm:grid-cols-[112px_1fr]">
             <div className="flex items-baseline gap-2 sm:flex-col sm:gap-1">
               <time dateTime={r.date} className="text-[13px] tabular-nums text-muted-foreground">{r.date}</time>
               {i === 0 ? <span className="text-xs text-brand">Latest</span> : null}

@@ -205,4 +205,65 @@
       '<circle cx="8.3" cy="17.6" r="0.85" fill="#ffffff"/>' +
       '<circle cx="19.1" cy="17.6" r="0.85" fill="#ffffff"/>')
   });
+  /* ── STICKER ──────────────────────────────────────────────
+     Doodled cursors cut out like stickers: a warm brown ink line on
+     white, inside a fat white border with a hard drop shadow. Every shape
+     is drawn three times, shadow, border, ink. Fingers sit over the palm and
+     a white strip hides where they enter it, so they grow out of the hand
+     instead of crossing it. White is the paintable part, so Tint recolours
+     the sticker and keeps the ink. */
+  var INK = '#2b1d10', SHADE = 'rgba(43,29,16,.24)';
+  function sticker(els, ink, cover) {
+    var g = function (fill, stroke, w, extra) {
+      return '<g fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + w +
+        '" stroke-linejoin="round" stroke-linecap="round"' + (extra || '') + '>' + els + '</g>';
+    };
+    return svg(
+      g(SHADE, SHADE, 5.4, ' transform="translate(.7 1.4)"') +
+      g('#ffffff', '#ffffff', 5.4) +
+      g('#ffffff', INK, ink || 1.7) +
+      (cover ? '<rect ' + cover + ' fill="#ffffff"/>' : ''));
+  }
+  function rr(x, y, w, h, r) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"/>';
+  }
+
+  DB.push({
+    id: 'sticker-arrow', name: 'Sticker Arrow', group: 'Sticker', hot: [7, 5],
+    desc: 'A doodled arrowhead cut out like a sticker: brown ink, white fill, a fat white border and a hard shadow.',
+    svg: sticker('<path d="M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z"/>')
+  });
+
+  DB.push({
+    id: 'sticker-hand', name: 'Sticker Hand', group: 'Sticker', hot: [13, 4],
+    desc: 'The pointing hand from the same sheet, for links and buttons: the index finger up on the left, the others curled into knuckles.',
+    svg: sticker(
+      rr(9.5, 14.5, 14.5, 12, 5.5) +
+      rr(7, 18.6, 5.6, 3.6, 1.8) +
+      rr(20.8, 13.6, 3.4, 4.2, 1.7) +
+      rr(17.5, 12.8, 3.4, 5, 1.7) +
+      rr(14.2, 12.2, 3.4, 5.6, 1.7) +
+      rr(10.6, 3.8, 4.4, 14, 2.2),
+      1.6, 'x="10.6" y="15.6" width="12.4" height="3"')
+  });
+
+  DB.push({
+    id: 'sticker-text', name: 'Sticker Text', group: 'Sticker', hot: [16, 16],
+    desc: 'An I-beam for text fields in the sticker style, with a heavier ink line so it reads at cursor size.',
+    svg: sticker('<path d="M11.5 6.5 H20.5 M16 6.5 V25.5 M11.5 25.5 H20.5" fill="none"/>', 2.4)
+  });
+
+  DB.push({
+    id: 'sticker-grab', name: 'Sticker Grab', group: 'Sticker', hot: [16, 17],
+    desc: 'An open hand for anything you can drag. Pair it with the closed state of your own, or keep it open while dragging.',
+    svg: sticker(
+      rr(8.5, 14.5, 15.5, 12, 5.5) +
+      rr(5.6, 16.2, 5.6, 3.8, 1.9) +
+      rr(9.2, 8.6, 3.6, 9.2, 1.8) +
+      rr(20, 8.9, 3.6, 8.9, 1.8) +
+      rr(16.4, 6.6, 3.6, 11.2, 1.8) +
+      rr(12.8, 6, 3.6, 11.8, 1.8),
+      1.6, 'x="9.6" y="15.6" width="13.4" height="3"')
+  });
+
 })();

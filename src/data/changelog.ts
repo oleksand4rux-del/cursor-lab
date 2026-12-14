@@ -5,6 +5,15 @@ export type Release = { date: string; title: string; notes: string[] }
 export const CHANGELOG: Release[] = [
   {
     date: '2026-12-14',
+    title: 'Sticker cursors',
+    notes: [
+      'A new drawn set in the Design tab: arrow, pointing hand, text and grab, cut out like stickers',
+      'Brown ink on white with a fat white border; Tint recolours the sticker and keeps the ink',
+      'Shuffle colours always lands on a colour the cursor is not wearing yet',
+    ],
+  },
+  {
+    date: '2026-12-14',
     title: 'Snowball',
     notes: [
       'New pointer cursor: a spinning snowflake that throws a snowball when you click',
