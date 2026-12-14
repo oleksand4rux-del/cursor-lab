@@ -1,6 +1,6 @@
 # Cursor Lab
 
-A workbench for custom web cursors. **28 cursors**, 11 drawn and 17 animated, each one
+A workbench for custom web cursors. **29 cursors**, 11 drawn and 18 animated, each one
 live on the stage, each parameter tunable, and the JS, React or CSS snippet is generated
 from the values you actually tuned.
 
@@ -44,7 +44,7 @@ copy code that already carries your values.
 
 | Group | Cursors |
 |---|---|
-| Pointer *(replace the arrow)* | Dot & Ring · Velocity Squish · Crosshair HUD · Custom Pointer · Figma Cursor · Eyes · Liquid Glass · Butterfly |
+| Pointer *(replace the arrow)* | Dot & Ring · Velocity Squish · Crosshair HUD · Custom Pointer · Figma Cursor · Eyes · Liquid Glass · Butterfly · Snowball |
 | Trail *(leave something behind)* | Cascading Dots · Swirl · Silky Ribbon · Pixel Trail · Fluid Smoke · Cursor Ghost |
 | Field *(the surface reacts)* | Magnet Lines · ASCII Field · Dot Grid Warp |
 
@@ -126,7 +126,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full walkthrough.
 ```
 src/cursors/engine.js      tiny runtime: FX.mount / layer / canvas / paint helpers
 src/cursors/db-design.js   11 drawn cursors
-src/cursors/db-pointer.js  8 pointer effects
+src/cursors/db-pointer.js  9 pointer effects
 src/cursors/db-trail.js    6 trail effects
 src/cursors/db-field.js    3 field effects
 src/lib/dial.ts            cursor params ↔ DialKit config, Shuffle and Randomize

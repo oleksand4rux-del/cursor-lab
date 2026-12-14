@@ -577,4 +577,314 @@
       };
     }
   });
+  /* ── Snowball ───────────────────────────────────────────
+     A spinning snowflake for an arrow. A click throws a snowball in the
+     direction of the last flick (a lob straight up when the pointer is
+     still); it falls on an arc and bursts into flakes that settle and melt. */
+  var SNOW_ARM = 'M0 0V-10M0-5.5L-2.6-8M0-5.5L2.6-8M0-2.8L-1.6-4.4M0-2.8L1.6-4.4';
+  function snowflake(color) {
+    var arms = '';
+    for (var a = 0; a < 6; a++) arms += '<path transform="rotate(' + (a * 60) + ')" d="' + SNOW_ARM + '"/>';
+    return '<svg viewBox="-12 -12 24 24" width="100%" height="100%" aria-hidden="true">' +
+      '<g fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round">' + arms + '</g>' +
+      '<circle r="1.5" fill="' + color + '"/></svg>';
+  }
+  var SL = function (a) { return a.join('\n'); };
+
+  DB.push({
+    id: 'snowball', name: 'Snowball', group: 'Pointer',
+    desc: 'A spinning snowflake replaces the arrow. Click to throw a snowball the way you last flicked the pointer: it falls on an arc and bursts into flakes that settle and melt.',
+    params: [
+      { key: 'size', label: 'Flake size', type: 'range', min: 14, max: 48, step: 1, value: 24, unit: 'px' },
+      { key: 'spin', label: 'Spin', type: 'range', min: 0, max: 3, step: 0.1, value: 0.8 },
+      { key: 'power', label: 'Throw power', type: 'range', min: 0.4, max: 2, step: 0.05, value: 1, unit: '×' },
+      { key: 'gravity', label: 'Gravity', type: 'range', min: 0.2, max: 2, step: 0.05, value: 1, unit: '×' },
+      { key: 'ball', label: 'Snowball size', type: 'range', min: 4, max: 24, step: 1, value: 9, unit: 'px' },
+      { key: 'burst', label: 'Burst', type: 'range', min: 6, max: 48, step: 1, value: 22 },
+      { key: 'color', label: 'Colour', type: 'paint', value: { a: '#FFFFFF', b: '#9CC4FF', on: false, angle: 90 } }
+    ],
+    content: body('Let it snow', 'flick, then click to throw'),
+    mount: function (stage, p) {
+      var c = FX.canvas(stage, { z: 6 }), ctx = c.ctx;
+      var l = FX.layer(stage);
+      var flake = make(BASE + 'opacity:0;transition:opacity .3s;pointer-events:none;z-index:7');
+      l.appendChild(flake);
+      var balls = [], bits = [], trail = [], rot = 0, pop = 0, last = 0, drawn = '';
+
+      /* off a wall the flakes splash back; off the floor they carry on a little */
+      function burst(x, y, vx, wall) {
+        var base = wall ? -vx * 0.3 : vx * 0.15;
+        for (var i = 0; i < p.burst; i++) {
+          bits.push({ x: x, y: y, vx: rand(-4, 4) + base, vy: -rand(1, 7), r: rand(0.8, 2.4) * p.ball / 9, life: 1 });
+        }
+      }
+
+      return FX.mount(stage, {
+        settle: 3500,
+        resize: function () { c.fit(); },
+        enter: function () { flake.style.opacity = 1; },
+        leave: function () { flake.style.opacity = 0; trail.length = 0; },
+        move: function (s) {
+          trail.push({ x: s.x, y: s.y, t: performance.now() });
+          if (trail.length > 6) trail.shift();
+        },
+        down: function (s) {
+          var a = trail[0], b = trail[trail.length - 1];
+          var frames = a && b && b.t > a.t ? (b.t - a.t) / 16.7 : 0;
+          var vx = frames ? (b.x - a.x) / frames : 0, vy = frames ? (b.y - a.y) / frames : 0;
+          if (Math.hypot(vx, vy) < 2) { vx = 0; vy = -6; }
+          var sp = Math.hypot(vx, vy);
+          if (sp > 30) { vx *= 30 / sp; vy *= 30 / sp; }
+          balls.push({ x: s.x, y: s.y, vx: vx * p.power, vy: vy * p.power - 4 * p.power });
+          pop = 1;
+        },
+        tick: function (s, t) {
+          var k = last ? Math.min(3, (t - last) / 16.7) : 1;
+          last = t;
+
+          /* the flake: redrawn only when its look changes */
+          var col = FX.pat(p.color, 0), key = col + p.size;
+          if (key !== drawn) {
+            drawn = key;
+            flake.innerHTML = snowflake(col);
+            flake.style.width = flake.style.height = p.size + 'px';
+            flake.style.margin = (-p.size / 2) + 'px 0 0 ' + (-p.size / 2) + 'px';
+          }
+          rot += p.spin * 2 * k;
+          pop *= Math.pow(0.85, k);
+          flake.style.transform = 'translate3d(' + s.x + 'px,' + s.y + 'px,0) rotate(' + rot + 'deg) scale(' + (1 - pop * 0.25) + ')';
+
+          ctx.clearRect(0, 0, s.w, s.h);
+          var r = p.ball;
+          for (var i = balls.length - 1; i >= 0; i--) {
+            var b = balls[i];
+            b.vy += 0.45 * p.gravity * k;
+            b.x += b.vx * k; b.y += b.vy * k;
+            if (b.y + r >= s.h || b.x < -r || b.x > s.w + r) {
+              burst(clamp(b.x, 0, s.w), Math.min(s.h - 1, b.y), b.vx, b.y + r < s.h);
+              balls.splice(i, 1);
+              continue;
+            }
+            var g = ctx.createRadialGradient(b.x - r * 0.35, b.y - r * 0.35, r * 0.1, b.x, b.y, r);
+            g.addColorStop(0, FX.pc(p.color, 0, 1));
+            g.addColorStop(1, FX.pc(p.color, 1, 0.7));
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 6.2832); ctx.fill();
+          }
+          for (var j = bits.length - 1; j >= 0; j--) {
+            var q = bits[j];
+            q.vy += 0.25 * p.gravity * k;
+            q.x += q.vx * k; q.y += q.vy * k;
+            if (q.y > s.h - q.r) { q.y = s.h - q.r; q.vy *= -0.3; q.vx *= 0.7; }
+            q.life -= 0.016 * k;
+            if (q.life <= 0) { bits.splice(j, 1); continue; }
+            ctx.fillStyle = FX.pc(p.color, 1 - q.life, q.life);
+            ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.2832); ctx.fill();
+          }
+        }
+      }).destroy;
+    },
+    code: function (p) {
+      var col = FX.pat(p.color, 0);
+      var svg = SL([
+        '<svg viewBox="-12 -12 24 24" width="100%" height="100%" aria-hidden="true">',
+        '  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">',
+        '    <path d="' + SNOW_ARM + '"/>',
+        '    <path transform="rotate(60)" d="' + SNOW_ARM + '"/>',
+        '    <path transform="rotate(120)" d="' + SNOW_ARM + '"/>',
+        '    <path transform="rotate(180)" d="' + SNOW_ARM + '"/>',
+        '    <path transform="rotate(240)" d="' + SNOW_ARM + '"/>',
+        '    <path transform="rotate(300)" d="' + SNOW_ARM + '"/>',
+        '  </g>',
+        '  <circle r="1.5" fill="currentColor"/>',
+        '</svg>'
+      ]);
+      /* the loop shared by the JS and React snippets */
+      var loop = function (pad, v) {
+        return SL([
+          'const k = last ? Math.min(3, (t - last) / 16.7) : 1;',
+          'last = t;',
+          'rot += ' + v.spin + ' * 2 * k;',
+          'pop *= Math.pow(0.85, k);',
+          'flake.style.transform = `translate3d(${mx}px, ${my}px, 0) rotate(${rot}deg) scale(${1 - pop * 0.25})`;',
+          '',
+          'ctx.clearRect(0, 0, w, h);',
+          'for (let i = balls.length - 1; i >= 0; i--) {',
+          '  const b = balls[i];',
+          '  b.vy += 0.45 * ' + v.gravity + ' * k;',
+          '  b.x += b.vx * k; b.y += b.vy * k;',
+          '  if (b.y + ' + v.ball + ' >= h || b.x < -' + v.ball + ' || b.x > w + ' + v.ball + ') {',
+          '    burst(Math.max(0, Math.min(w, b.x)), Math.min(h - 1, b.y), b.vx, b.y + ' + v.ball + ' < h);',
+          '    balls.splice(i, 1);',
+          '    continue;',
+          '  }',
+          '  const g = ctx.createRadialGradient(b.x - ' + v.ball + ' * 0.35, b.y - ' + v.ball + ' * 0.35, ' + v.ball + ' * 0.1, b.x, b.y, ' + v.ball + ');',
+          '  g.addColorStop(0, tint(0, 1));',
+          '  g.addColorStop(1, tint(1, 0.7));',
+          '  ctx.fillStyle = g;',
+          '  ctx.beginPath(); ctx.arc(b.x, b.y, ' + v.ball + ', 0, Math.PI * 2); ctx.fill();',
+          '}',
+          'for (let i = bits.length - 1; i >= 0; i--) {',
+          '  const q = bits[i];',
+          '  q.vy += 0.25 * ' + v.gravity + ' * k;',
+          '  q.x += q.vx * k; q.y += q.vy * k;',
+          '  if (q.y > h - q.r) { q.y = h - q.r; q.vy *= -0.3; q.vx *= 0.7; }',
+          '  q.life -= 0.016 * k;',
+          '  if (q.life <= 0) { bits.splice(i, 1); continue; }',
+          '  ctx.fillStyle = tint(1 - q.life, q.life);',
+          '  ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();',
+          '}'
+        ]).split('\n').map(function (s) { return s ? pad + s : s; }).join('\n');
+      };
+      var throwFn = function (pad, v) {
+        return SL([
+          'const a = trail[0], b = trail[trail.length - 1];',
+          'const frames = a && b && b.t > a.t ? (b.t - a.t) / 16.7 : 0;',
+          'let vx = frames ? (b.x - a.x) / frames : 0, vy = frames ? (b.y - a.y) / frames : 0;',
+          'if (Math.hypot(vx, vy) < 2) { vx = 0; vy = -6; }      // no flick: a lob',
+          'const sp = Math.hypot(vx, vy);',
+          'if (sp > 30) { vx *= 30 / sp; vy *= 30 / sp; }',
+          'balls.push({ x: mx, y: my, vx: vx * ' + v.power + ', vy: vy * ' + v.power + ' - 4 * ' + v.power + ' });',
+          'pop = 1;'
+        ]).split('\n').map(function (s) { return pad + s; }).join('\n');
+      };
+      var burstFn = function (pad, v) {
+        return SL([
+          '// off a wall the flakes splash back; off the floor they carry on a little',
+          'const burst = (x, y, vx, wall) => {',
+          '  const base = wall ? -vx * 0.3 : vx * 0.15;',
+          '  for (let i = 0; i < ' + v.burst + '; i++) {',
+          '    bits.push({ x, y, vx: (Math.random() * 2 - 1) * 4 + base, vy: -(1 + Math.random() * 6),',
+          '      r: (0.8 + Math.random() * 1.6) * ' + v.ball + ' / 9, life: 1 });',
+          '  }',
+          '};'
+        ]).split('\n').map(function (s) { return pad + s; }).join('\n');
+      };
+      var lit = { spin: p.spin, gravity: p.gravity, ball: p.ball, power: p.power, burst: p.burst };
+      var vars = { spin: 'spin', gravity: 'gravity', ball: 'ball', power: 'power', burst: 'burst' };
+
+      return {
+        css: SL([
+          '.snow-canvas{',
+          '  position: fixed; inset: 0; width: 100%; height: 100%;',
+          '  pointer-events: none; z-index: 9998;',
+          '}',
+          '.snow-flake{',
+          '  position: fixed; top: 0; left: 0; z-index: 9999;',
+          '  width: ' + p.size + 'px; height: ' + p.size + 'px;',
+          '  margin: ' + (-p.size / 2) + 'px 0 0 ' + (-p.size / 2) + 'px;',
+          '  color: ' + col + ';',
+          '  pointer-events: none; will-change: transform;',
+          '}',
+          '',
+          'body, a, button { cursor: none; }'
+        ]),
+        js: SL([
+          '<canvas class="snow-canvas"></canvas>',
+          '<div class="snow-flake">',
+          svg.split('\n').map(function (s) { return '  ' + s; }).join('\n'),
+          '</div>',
+          '',
+          '<script>',
+          "const flake = document.querySelector('.snow-flake');",
+          "const cv = document.querySelector('.snow-canvas');",
+          "const ctx = cv.getContext('2d');",
+          'const dpr = Math.min(devicePixelRatio, 2);',
+          FX.tintjs(p.color),
+          '',
+          'let w = 0, h = 0;',
+          'const fit = () => {',
+          '  w = innerWidth; h = innerHeight;',
+          '  cv.width = w * dpr; cv.height = h * dpr;',
+          '  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);',
+          '};',
+          "fit(); addEventListener('resize', fit);",
+          '',
+          'let mx = -100, my = -100, rot = 0, pop = 0, last = 0;',
+          'const trail = [], balls = [], bits = [];   // trail: recent samples, for the throw',
+          '',
+          "addEventListener('pointermove', (e) => {",
+          '  mx = e.clientX; my = e.clientY;',
+          '  trail.push({ x: mx, y: my, t: performance.now() });',
+          '  if (trail.length > 6) trail.shift();',
+          '}, { passive: true });',
+          '',
+          "addEventListener('pointerdown', () => {",
+          throwFn('  ', lit),
+          '});',
+          '',
+          burstFn('', lit),
+          '',
+          '(function loop(t = 0) {',
+          loop('  ', lit),
+          '  requestAnimationFrame(loop);',
+          '})();',
+          '</script>'
+        ]),
+        react: SL([
+          "import { useEffect, useRef } from 'react';",
+          '',
+          'export function SnowballCursor({',
+          '  size = ' + p.size + ', spin = ' + p.spin + ', power = ' + p.power + ', gravity = ' + p.gravity + ', ball = ' + p.ball + ', burst: count = ' + p.burst,
+          '}) {',
+          '  const cvRef = useRef(null), flakeRef = useRef(null);',
+          '',
+          '  useEffect(() => {',
+          "    if (!matchMedia('(pointer: fine)').matches) return;",
+          '    const cv = cvRef.current, flake = flakeRef.current;',
+          "    const ctx = cv.getContext('2d');",
+          '    const dpr = Math.min(devicePixelRatio, 2);',
+          '    ' + FX.tintjs(p.color).split('\n').join('\n    '),
+          '',
+          '    let w = 0, h = 0, mx = -100, my = -100, rot = 0, pop = 0, last = 0, id = 0;',
+          '    const trail = [], balls = [], bits = [];',
+          '    const fit = () => {',
+          '      w = innerWidth; h = innerHeight;',
+          '      cv.width = w * dpr; cv.height = h * dpr;',
+          '      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);',
+          '    };',
+          '    const move = (e) => {',
+          '      mx = e.clientX; my = e.clientY;',
+          '      trail.push({ x: mx, y: my, t: performance.now() });',
+          '      if (trail.length > 6) trail.shift();',
+          '    };',
+          '    const down = () => {',
+          throwFn('      ', vars),
+          '    };',
+          burstFn('    ', { ball: 'ball', burst: 'count' }),
+          '',
+          '    fit();',
+          "    addEventListener('resize', fit);",
+          "    addEventListener('pointermove', move, { passive: true });",
+          "    addEventListener('pointerdown', down);",
+          '',
+          '    const loop = (t) => {',
+          loop('      ', vars),
+          '      id = requestAnimationFrame(loop);',
+          '    };',
+          '    id = requestAnimationFrame(loop);',
+          '    return () => {',
+          "      removeEventListener('resize', fit);",
+          "      removeEventListener('pointermove', move);",
+          "      removeEventListener('pointerdown', down);",
+          '      cancelAnimationFrame(id);',
+          '    };',
+          '  }, [spin, power, gravity, ball, count]);',
+          '',
+          '  return (',
+          '    <>',
+          '      <canvas ref={cvRef} className="snow-canvas" aria-hidden />',
+          '      <div ref={flakeRef} className="snow-flake" aria-hidden',
+          '        style={{ width: size, height: size, margin: `${-size / 2}px 0 0 ${-size / 2}px` }}>',
+          svg.split('\n').map(function (s) { return '        ' + s; }).join('\n').replace('aria-hidden="true"', 'aria-hidden')
+            .replace('stroke-width=', 'strokeWidth=').replace('stroke-linecap=', 'strokeLinecap='),
+          '      </div>',
+          '    </>',
+          '  );',
+          '}'
+        ])
+      };
+    }
+  });
+
 })();

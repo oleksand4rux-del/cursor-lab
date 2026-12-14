@@ -4,6 +4,15 @@ export type Release = { date: string; title: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    date: '2026-12-14',
+    title: 'Snowball',
+    notes: [
+      'New pointer cursor: a spinning snowflake that throws a snowball when you click',
+      'Flick the pointer to aim; a still pointer lobs it straight up',
+      'The snowball falls on an arc and bursts into flakes that settle on the floor and melt',
+    ],
+  },
+  {
     date: '2026-11-21',
     title: 'Polish',
     notes: [
